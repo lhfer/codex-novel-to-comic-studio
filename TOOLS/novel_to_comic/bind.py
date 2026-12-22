@@ -46,6 +46,7 @@ def _write_pdf(pages: list[Path], pdf_path: Path) -> None:
 
 
 def _write_cbz(pages: list[Path], cbz_path: Path) -> None:
+    first_number = 0 if pages[0].name == "page-000.png" else 1
     with zipfile.ZipFile(cbz_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for index, page in enumerate(pages, start=1):
+        for index, page in enumerate(pages, start=first_number):
             archive.write(page, arcname=f"page-{index:03d}{page.suffix.lower()}")

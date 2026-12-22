@@ -9,6 +9,8 @@ Read one approved `chapters/chNN/page-script.json`, the related `chapters/chNN/p
 
 Produce `chapters/chNN/storyboard.json`. This is a page-by-page storyboard derived from the approved manga page script, not a replacement for it and not the final image2 prompt. The manga page director converts it into precise whole-page director briefs before image generation.
 
+When `comic.cover.required` is enabled, include a `cover` section with the configured work title and chapter line and one representative chapter illustration. Record its source span or beat, visual reference paths and versions, lettering placement and safe area, `adaptation_added` notes, and `finished-pages/page-000.png` as the target. Include the cover in storyboard review. For an approved interior, put the cover section in `cover/storyboard.json` and review it separately.
+
 Each planned panel/beat must include:
 
 - page and panel numbers

@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -350,11 +351,13 @@ class StateTests(unittest.TestCase):
             state = detect_state(root)
             self.assertEqual(state["next_phase"], "phase4f_qc")
 
-            (root / "chapters" / "ch01" / "director-briefs" / "page-002-director-brief.md").write_text("updated brief", encoding="utf-8")
+            second_page = root / "chapters" / "ch01" / "finished-pages" / "page-002.png"
+            outdated_mtime = second_page.stat().st_mtime - 10
+            os.utime(second_page, (outdated_mtime, outdated_mtime))
             state = detect_state(root)
             self.assertEqual(state["next_phase"], "phase4c_generate_finished_pages")
 
-            (root / "chapters" / "ch01" / "finished-pages" / "page-002.png").write_text("new fake", encoding="utf-8")
+            second_page.write_text("new fake", encoding="utf-8")
             state = detect_state(root)
             self.assertEqual(state["next_phase"], "phase4f_qc")
 
@@ -371,6 +374,38 @@ class StateTests(unittest.TestCase):
             (root / "output" / "book.cbz").write_text("fake", encoding="utf-8")
             state = detect_state(root)
             self.assertEqual(state["next_phase"], "complete")
+
+            # Adding a cover to an approved chapter resumes only the cover work.
+            (root / "config").mkdir()
+            (root / "config" / "user-preferences.json").write_text(
+                json.dumps({"comic": {"cover": {"required": True}}}),
+                encoding="utf-8",
+            )
+            chapter = root / "chapters" / "ch01"
+            self.assertEqual(detect_state(root)["next_phase"], "phase4b_storyboard")
+
+            (chapter / "cover").mkdir()
+            (chapter / "cover/storyboard.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(detect_state(root)["missing"], "chapters/ch01/cover/director-brief.md")
+
+            (chapter / "cover/director-brief.md").touch()
+            self.assertEqual(detect_state(root)["missing"], "chapters/ch01/finished-pages/page-000.png")
+
+            (chapter / "finished-pages/page-000.png").touch()
+            self.assertEqual(detect_state(root)["missing"], "chapters/ch01/cover/qc-report.json")
+
+            (chapter / "cover/qc-report.json").write_text("{}", encoding="utf-8")
+
+            cover_mtime = (chapter / "finished-pages/page-000.png").stat().st_mtime_ns
+            old_mtime = cover_mtime - 10_000_000_000
+            exports = [root / "output/book.pdf", root / "output/book.cbz"]
+            for export in exports:
+                os.utime(export, ns=(old_mtime, old_mtime))
+            self.assertEqual(detect_state(root)["next_phase"], "phase5_bind")
+
+            for export in exports:
+                os.utime(export, ns=(cover_mtime, cover_mtime))
+            self.assertEqual(detect_state(root)["next_phase"], "complete")
 
 
 if __name__ == "__main__":

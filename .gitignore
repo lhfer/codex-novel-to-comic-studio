@@ -33,3 +33,8 @@ visual-bible/settings/*
 !visual-bible/settings/.gitkeep
 
 # Demo assets in docs/assets are original examples and intentionally tracked.
+
+TOOLS/Runtime/
+story-bible/
+/comic-plan.json
+/comic-plan.md

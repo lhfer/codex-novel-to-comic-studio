@@ -10,6 +10,7 @@ Read `storyboard.json`, `director-briefs/`, `finished-pages/`, optional fallback
 Responsibilities:
 
 - bind finished readable pages under `chapters/chNN/finished-pages/page-001.png`
+- put the reviewed chapter cover `finished-pages/page-000.png` first in both exports and preserve the order and numbering of the interior
 - add speech bubbles, captions, SFX, and chapter titles outside image generation only in fallback repair mode
 - read fallback page art from `chapters/chNN/page-art/page-001.png` only when separate layers are needed
 - export project-level PDF and CBZ under `output/`

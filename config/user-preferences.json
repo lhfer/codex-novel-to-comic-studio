@@ -31,7 +31,12 @@
     },
     "minimum_short_edge_px": 2048,
     "reading_direction": "left-to-right",
-    "panel_gutter_px": 8
+    "panel_gutter_px": 8,
+    "cover": {
+      "required": false,
+      "work_title": "",
+      "chapter_title_pattern": "{chapter_title}"
+    }
   },
   "approvals": {
     "visual_bible_required": true,

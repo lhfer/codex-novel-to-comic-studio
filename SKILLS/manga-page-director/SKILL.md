@@ -11,6 +11,8 @@ Produce one file per page:
 
 - `chapters/chNN/director-briefs/page-001-director-brief.md`
 
+For a chapter cover, use the storyboard's approved cover section to create `chapters/chNN/cover/director-brief.md`. Lock character and setting references and preserve the exact work title and chapter line. Generate one finished illustration at the project page size with lettering through Image2 and save it as `chapters/chNN/finished-pages/page-000.png`. Review the cover separately from the numbered narrative pages.
+
 Each brief is the exact production instruction for image2 to generate a finished readable page in one pass. Do not write a vague `2x2` or `3x2` grid as the layout. Describe manga panel geometry: splash, inset, tall strip, wide establishing panel, diagonal action panel, reaction close-up, borderless bleed, overlapping SFX, reading path, and page-turn hook.
 
 Every brief must include:

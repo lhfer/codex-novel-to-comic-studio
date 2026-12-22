@@ -49,6 +49,10 @@ python3 TOOLS/check_state.py .
 
 ## 图像生成
 
+当 `comic.cover.required` 启用时，每章 storyboard 必须包含 `cover`，与正文 storyboard 一同审核。使用项目配置中的书名和章名格式，保留目标语言的重音符号、标点和原章名。画面用本章有代表性的角色、场景或动作，避免剧透。记录原文段落或 beat、角色和场景参考、文字安全区及输出路径，新增的视觉构图标记为 `adaptation_added`。已通过审核的旧章可用 `chapters/chNN/cover/storyboard.json` 补充封面 storyboard，并单独审核封面。
+
+封面沿用整页 Image2 和 A4 竖版 2480 × 3508 px 规格。审核书名、章名、图像连续性和可读性后，以 `finished-pages/page-000.png` 装订在 PDF 和 CBZ 的卷首；正文仍从 `page-001.png` 开始。封面单独记录导演稿和 QC，不计入正文页数。
+
 所有图像用 Codex 内置 image2 半手动确认。默认让 image2 按“整页 finished page”输出，不按单格输出，也不默认走无字底图。每页先写 `chapters/chNN/director-briefs/page-001-director-brief.md`，再用该导演稿生成 `chapters/chNN/finished-pages/page-001.png`。
 
 在导演稿之前，必须先有漫画剧情拆解：这一章到底怎么讲、每页讲什么、为什么翻到下一页、用户读到这里是否能理解和想看下去。页数由故事决定，不把章节硬塞进固定页数。

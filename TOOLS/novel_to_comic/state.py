@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 import json
 
+from .config import load_preferences
 from .page_story_plan import check_page_story_plan
 from .page_script import check_page_script
 
@@ -55,7 +56,11 @@ def _detect_chapter_state(project_root: Path) -> dict[str, str] | None:
     if not chapters_dir.exists():
         return None
 
+    preferences_path = project_root / "config" / "user-preferences.json"
+    preferences = load_preferences(preferences_path) if preferences_path.is_file() else {}
+    cover_required = preferences.get("comic", {}).get("cover", {}).get("required", False)
     chapter_dirs = sorted(path for path in chapters_dir.glob("ch*") if path.is_dir())
+    newest_cover_mtime = 0
     for chapter_dir in chapter_dirs:
         chapter_name = chapter_dir.name
         page_story_plan = chapter_dir / "page-story-plan.json"
@@ -83,21 +88,38 @@ def _detect_chapter_state(project_root: Path) -> dict[str, str] | None:
         storyboard_path = chapter_dir / "storyboard.json"
         if not storyboard_path.exists() or page_script.stat().st_mtime > storyboard_path.stat().st_mtime:
             return {"next_phase": "phase4b_storyboard", "missing": f"chapters/{chapter_name}/storyboard.json"}
+        if cover_required and not (chapter_dir / "cover" / "storyboard.json").is_file():
+            storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
+            if not storyboard.get("cover"):
+                return {"next_phase": "phase4b_storyboard", "missing": f"chapters/{chapter_name}/storyboard.json (cover)"}
         if not (chapter_dir / "STORYBOARD_APPROVED").exists():
             return {"next_phase": "phase4b_storyboard_review", "missing": f"chapters/{chapter_name}/STORYBOARD_APPROVED"}
         missing_brief = _missing_director_brief(project_root, page_script, chapter_name)
         if missing_brief:
             return {"next_phase": "phase4b_director_briefs", "missing": missing_brief}
+        if cover_required and not (chapter_dir / "cover/director-brief.md").is_file():
+            return {"next_phase": "phase4b_director_briefs", "missing": f"chapters/{chapter_name}/cover/director-brief.md"}
         missing_finished_pages = _missing_finished_pages_from_storyboard(project_root, page_script, chapter_name)
         if missing_finished_pages:
             return {"next_phase": "phase4c_generate_finished_pages", "missing": missing_finished_pages}
+        if cover_required:
+            cover_page = chapter_dir / "finished-pages/page-000.png"
+            if not cover_page.is_file():
+                return {"next_phase": "phase4c_generate_finished_pages", "missing": f"chapters/{chapter_name}/finished-pages/page-000.png"}
+            newest_cover_mtime = max(newest_cover_mtime, cover_page.stat().st_mtime_ns)
+        if cover_required and not (chapter_dir / "cover/qc-report.json").is_file():
+            return {"next_phase": "phase4f_qc", "missing": f"chapters/{chapter_name}/cover/qc-report.json"}
         if not (chapter_dir / "qc-report.json").exists():
             return {"next_phase": "phase4f_qc", "missing": f"chapters/{chapter_name}/qc-report.json"}
         if not (chapter_dir / "APPROVED").exists():
             return {"next_phase": "phase4_review", "missing": f"chapters/{chapter_name}/APPROVED"}
 
     if chapter_dirs:
-        if list((project_root / "output").glob("*.pdf")) and list((project_root / "output").glob("*.cbz")):
+        output_dir = project_root / "output"
+        if all(
+            any(export.stat().st_mtime_ns >= newest_cover_mtime for export in output_dir.glob(pattern))
+            for pattern in ("*.pdf", "*.cbz")
+        ):
             return {"next_phase": "complete", "missing": ""}
         return {"next_phase": "phase5_bind", "missing": "output/*.pdf and output/*.cbz"}
     return None

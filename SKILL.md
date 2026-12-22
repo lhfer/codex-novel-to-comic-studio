@@ -52,6 +52,15 @@ Use a **Core-first, arc-expanded, chapter-checked** strategy.
 11. **QA and regeneration loop**: create `chapters/chNN/qc-report.json`. High-severity story, continuity, image, layout, or text issues must be fixed before approval.
 12. **Bind**: export PDF + CBZ from finished pages.
 
+## Chapter Covers
+
+When `comic.cover.required` is enabled, include a `cover` entry in each chapter's `storyboard.json` and review it with the interior. For an already approved interior, add `chapters/chNN/cover/storyboard.json` and review the cover storyboard separately, keeping the existing interior approval.
+
+- Set `comic.cover.work_title` to the exact work title. Use the configured `chapter_title_pattern` with the chapter title and number in the target language, preserving spelling, accents, and punctuation. For example, a Spanish project may use `Capítulo {roman}: {chapter_title}`.
+- Choose one representative, spoiler-conscious chapter image. Record the source paragraph or beat, exact reference paths and versions, illustration and lettering placement, and any composition marked `adaptation_added`.
+- After storyboard review and the applicable visual approvals, prepare `chapters/chNN/cover/director-brief.md` and generate the finished, lettered cover with Image2. Use the same page specification and visual references as the interior. Check both titles, image continuity, and legibility in `chapters/chNN/cover/qc-report.json`.
+- Save the approved cover as `chapters/chNN/finished-pages/page-000.png` and bind it first in both PDF and CBZ. Keep the interior files, source references and narrative page count starting at `page-001.png`.
+
 ## Manga Story Adaptation Contract
 
 Before any page director briefs, a manga story writer must turn the source chapter into a reader-first page plan:

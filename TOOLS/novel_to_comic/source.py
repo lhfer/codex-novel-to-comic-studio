@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 
 CHAPTER_HEADING_RE = re.compile(
-    r"^\s*((?:chapter|ch\.)\s+\d+[\w\s:.\-]*|第\s*[\d一二两三四五六七八九十百千万零〇]+\s*[章节回卷][^\n]*)\s*$",
+    r"^\s*(cap[ií]tulo\s+(?:[IVXLCDM]+|\d+)\s*:[^\n]+|(?:chapter|ch\.)\s+\d+[\w\s:.\-]*|第\s*[\d一二两三四五六七八九十百千万零〇]+\s*[章节回卷][^\n]*)\s*$",
     re.IGNORECASE,
 )
 
@@ -119,7 +119,7 @@ def parse_epub(path: str | Path) -> ParsedSource:
             href = manifest.get(item_id)
             if not href:
                 continue
-            item_path = str(Path(base_dir) / href) if base_dir != "." else href
+            item_path = (Path(base_dir) / href).as_posix() if base_dir != "." else href
             if item_path not in archive.namelist():
                 continue
             extractor = _HTMLTextExtractor()
